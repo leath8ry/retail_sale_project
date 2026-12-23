@@ -147,6 +147,29 @@ def build_charts(rows):
     fig.savefig("charts/by_category.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
+    ages = [row["Age"] for row in rows]
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.hist(ages, bins=15, edgecolor="black")
+    ax.set_title("Распределение возраста покупателей")
+    ax.set_xlabel("Возраст, лет")
+    ax.set_ylabel("Количество покупок")
+    fig.savefig("charts/age_hist.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+    amounts = [row["Total Amount"] for row in rows]
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.scatter(ages, amounts, alpha=0.5)
+    ax.set_title("Зависимость суммы покупки от возраста")
+    ax.set_xlabel("Возраст, лет")
+    ax.set_ylabel("Сумма покупки")
+    fig.savefig("charts/age_vs_amount.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+    print("\nВсе 4 графика сохранены в папку charts/")
+
 
 def main():
     rows = load_rows("data/source.csv")
