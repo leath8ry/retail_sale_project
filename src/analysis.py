@@ -1,5 +1,6 @@
 import os
 import numpy as np
+import matplotlib.pyplot as plt
 from load_data import load_rows
 
 
@@ -114,10 +115,44 @@ def run_numpy_block(rows):
     print(table[:3, :2])
 
 
+def build_charts(rows):
+    os.makedirs("charts", exist_ok=True)
+
+    # 1. Линейный график: выручка по месяцам
+    by_month = get_totals_by_month(rows)
+    months = list(by_month.keys())
+    month_values = list(by_month.values())
+
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.plot(months, month_values, marker="o")
+    ax.set_title("Динамика выручки по месяцам")
+    ax.set_xlabel("Месяц")
+    ax.set_ylabel("Выручка")
+    ax.grid(True, linestyle="--", alpha=0.4)
+    plt.xticks(rotation=45)
+    fig.savefig("charts/by_month.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+    # 2. Столбчатая диаграмма: выручка по категориям (ось Y от нуля)
+    by_category = get_totals_by_category(rows)
+    categories = list(by_category.keys())
+    cat_values = list(by_category.values())
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.bar(categories, cat_values)
+    ax.set_ylim(bottom=0)
+    ax.set_title("Выручка по категориям товаров")
+    ax.set_xlabel("Категория")
+    ax.set_ylabel("Выручка")
+    fig.savefig("charts/by_category.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     rows = load_rows("data/source.csv")
     save_answers(rows)
     run_numpy_block(rows)
+    build_charts(rows)
 
 if __name__ == "__main__":
     main()
