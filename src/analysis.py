@@ -1,4 +1,5 @@
 import os
+import numpy as np
 from load_data import load_rows
 
 
@@ -98,10 +99,25 @@ def save_answers(rows):
         file.write(report_text + "\n")
 
 
+def run_numpy_block(rows):
+    print("\n--- NumPy ---")
+    values = np.array([row["Total Amount"] for row in rows])
+    print("Форма массива values:", values.shape)
+    print("Среднее и максимум:", values.mean(), values.max())
+
+    above_average = values[values > values.mean()]
+    print("Покупок выше среднего:", len(above_average))
+
+    table = np.array([[row["Age"], row["Total Amount"]] for row in rows])
+    print("Форма таблицы table:", table.shape)
+    print("Первые 3 строки и 2 столбца:")
+    print(table[:3, :2])
+
+
 def main():
     rows = load_rows("data/source.csv")
     save_answers(rows)
-
+    run_numpy_block(rows)
 
 if __name__ == "__main__":
     main()
