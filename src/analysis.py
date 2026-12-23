@@ -56,3 +56,52 @@ def get_average_net_revenue(rows):
     for row in rows:
         total += calc_net_revenue(row)
     return total / len(rows)
+
+
+def save_answers(rows):
+    rows_count = count_rows(rows)
+    total_revenue = get_total_revenue(rows)
+    avg_check = get_average_check(rows)
+
+    by_category = get_totals_by_category(rows)
+    top_cat, top_cat_sum = get_top_category(by_category)
+
+    by_month = get_totals_by_month(rows)
+    best_month = max(by_month, key=by_month.get)
+
+    female_revenue = get_revenue_by_gender(rows, "Female")
+    male_revenue = get_revenue_by_gender(rows, "Male")
+
+    avg_net_revenue = get_average_net_revenue(rows)
+
+    lines = [
+        f"Строк в файле: {rows_count}",
+        f"Общая выручка: {total_revenue:.2f}",
+        f"Средний чек: {avg_check:.2f}",
+        f"Самая доходная категория: {top_cat} ({top_cat_sum:.2f})",
+        f"Лучший месяц по выручке: {best_month} ({by_month[best_month]:.2f})",
+        f"Выручка по группе Female: {female_revenue:.2f}",
+        f"Выручка по группе Male: {male_revenue:.2f}",
+        f"Средняя выручка без НДС 20% (расчётное поле): {avg_net_revenue:.2f}",
+        "",
+        "Выручка по месяцам:",
+    ]
+
+    for month, value in by_month.items():
+        lines.append(f"  {month}: {value:.2f}")
+
+    report_text = "\n".join(lines)
+    print(report_text)
+
+    os.makedirs("results", exist_ok=True)
+    with open("results/answers.txt", mode="w", encoding="utf-8") as file:
+        file.write(report_text + "\n")
+
+
+def main():
+    rows = load_rows("data/source.csv")
+    save_answers(rows)
+
+
+if __name__ == "__main__":
+    main()
